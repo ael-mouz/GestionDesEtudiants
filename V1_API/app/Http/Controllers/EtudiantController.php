@@ -23,6 +23,8 @@ class EtudiantController extends Controller
      */
     public function index(Request $request)
     {
+        $request->validate(['page' => 'integer|min:1', 'per_page' => 'integer|min:1|max:100']);
+
         $etudiants = $this->liste($request, Etudiant::with('filieres:id,codefiliere,libelle')
             ->when($request->query('search'), function ($q, $search) {
                 $like = '%'.mb_strtolower($search).'%';
