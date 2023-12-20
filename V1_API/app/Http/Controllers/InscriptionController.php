@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\InscriptionResource;
 use App\Models\Inscription;
 use App\Services\GestionService;
 use App\Services\Regles;
@@ -22,7 +23,7 @@ class InscriptionController extends Controller
             ->latest('dateinscription')
             ->get();
 
-        return response()->json($inscriptions, 200);
+        return InscriptionResource::collection($inscriptions);
     }
 
     /** Enroll a student in a filiere. Fails when the filiere is full. */
@@ -33,13 +34,13 @@ class InscriptionController extends Controller
 
         return response()->json([
             'msg' => 'Inscription bien ajoutée',
-            'inscription' => $inscription->load(['etudiant', 'filiere']),
+            'inscription' => new InscriptionResource($inscription->load(['etudiant', 'filiere'])),
         ], 201);
     }
 
     public function show(Inscription $inscription)
     {
-        return response()->json(['inscription' => $inscription->load(['etudiant', 'filiere'])], 200);
+        return response()->json(['inscription' => new InscriptionResource($inscription->load(['etudiant', 'filiere']))], 200);
     }
 
     public function update(Request $request, Inscription $inscription)
@@ -49,7 +50,7 @@ class InscriptionController extends Controller
 
         return response()->json([
             'msg' => 'Inscription bien modifiée',
-            'inscription' => $inscription->load(['etudiant', 'filiere']),
+            'inscription' => new InscriptionResource($inscription->load(['etudiant', 'filiere'])),
         ], 200);
     }
 

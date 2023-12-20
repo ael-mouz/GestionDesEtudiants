@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,9 +35,9 @@ class AuthController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        $success['token'] = $user->createToken('AppName')->accessToken;
+        $token = (string) $user->createToken('AppName')->accessToken;
 
-        return response()->json(['success' => $success], 201);
+        return response()->json(['success' => ['token' => $token]], 201);
     }
 
     /**
@@ -59,15 +60,15 @@ class AuthController extends Controller
             return response()->json(['error' => 'Wrong credentials'], 401);
         }
 
-        $success['token'] = Auth::user()->createToken('AppName')->accessToken;
+        $token = (string) Auth::user()->createToken('AppName')->accessToken;
 
-        return response()->json(['success' => $success], 200);
+        return response()->json(['success' => ['token' => $token]], 200);
     }
 
     /** The authenticated user. */
     public function getUser(Request $request)
     {
-        return response()->json(['profile' => $request->user()], 200);
+        return response()->json(['profile' => new UserResource($request->user())], 200);
     }
 
     /** Revoke the current token. */
