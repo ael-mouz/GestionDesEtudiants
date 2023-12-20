@@ -24,13 +24,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/', DashboardController::class)->name('dashboard');
-
-    // Switch between the modern (sidebar) and the classic (top navbar) interface.
-    Route::get('/ui/{ui}', function (string $ui) {
-        session(['ui' => $ui]);
-
-        return back();
-    })->whereIn('ui', ['modern', 'classic'])->name('ui');
     Route::resource('/etudiants', EtudiantController::class);
     Route::resource('/filieres', FiliereController::class);
     Route::resource('/inscriptions', InscriptionController::class);
