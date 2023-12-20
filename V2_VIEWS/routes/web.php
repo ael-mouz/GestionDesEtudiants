@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EfmController;
 use App\Http\Controllers\EtudiantController;
+use App\Http\Controllers\FichierController;
 use App\Http\Controllers\FiliereController;
 use App\Http\Controllers\InscriptionController;
 use App\Http\Controllers\ModuleController;
@@ -33,3 +34,4 @@ Route::middleware('auth')->group(function () {
 
 // Health check used by Render.
 Route::get('/up', fn () => response('OK'));
+Route::get('/fichiers/{path}', [FichierController::class, 'show'])->where('path', '.*')->name('fichiers.show');

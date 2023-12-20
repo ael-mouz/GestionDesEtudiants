@@ -59,6 +59,23 @@ class ApiTest extends TestCase
         $this->getJson("/api/etudiant/$id")->assertNotFound();
     }
 
+    public function test_uploads_can_be_stored_in_the_database(): void
+    {
+        config(['filesystems.uploads' => 'database']);
+        $this->login();
+
+        $etudiant = $this->post('/api/etudiant', [
+            'cne' => 'X2', 'nom' => 'Amrani', 'prenom' => 'Sara', 'email' => 'sara@example.com', 'datenaissance' => '2001-03-04',
+            'photo' => UploadedFile::fake()->image('p.png'),
+        ], ['Accept' => 'application/json'])->assertCreated()->json('etudiant');
+
+        $this->assertStringContainsString('/fichiers/photos/', $etudiant['photo_url']);
+        $this->get(parse_url($etudiant['photo_url'], PHP_URL_PATH))->assertOk()->assertHeader('Content-Type', 'image/png');
+
+        $this->deleteJson('/api/etudiant/'.$etudiant['id'])->assertOk();
+        $this->assertDatabaseCount('fichiers', 0);
+    }
+
     public function test_filiere_by_code_and_capacity(): void
     {
         $this->login();

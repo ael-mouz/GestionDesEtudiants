@@ -71,6 +71,24 @@ class WebTest extends TestCase
         $this->assertNull(Etudiant::find($etudiant->id));
     }
 
+    public function test_uploads_can_be_stored_in_the_database(): void
+    {
+        config(['filesystems.uploads' => 'database']);
+        $this->actingAs(User::first());
+
+        $this->post('/etudiants', [
+            'cne' => 'W2', 'nom' => 'Amrani', 'prenom' => 'Sara', 'email' => 'sara@example.com', 'datenaissance' => '2001-03-04',
+            'photo' => UploadedFile::fake()->image('p.png'),
+        ])->assertRedirect();
+
+        $etudiant = Etudiant::where('cne', 'W2')->first();
+        $this->get(parse_url($etudiant->photo_url, PHP_URL_PATH))->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->get("/etudiants/{$etudiant->id}")->assertSee($etudiant->photo_url, false);
+
+        $this->delete("/etudiants/{$etudiant->id}")->assertRedirect();
+        $this->assertDatabaseCount('fichiers', 0);
+    }
+
     public function test_same_business_rules_as_the_api(): void
     {
         $this->actingAs(User::first());

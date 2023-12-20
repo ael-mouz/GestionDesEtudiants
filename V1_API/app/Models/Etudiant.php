@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
+use App\Services\Fichiers;
 
 class Etudiant extends Model
 {
@@ -53,11 +53,11 @@ class Etudiant extends Model
 
     public function getPhotoUrlAttribute(): ?string
     {
-        return $this->photo ? Storage::disk('public')->url($this->photo) : null;
+        return Fichiers::url($this->photo);
     }
 
     public function getCvUrlAttribute(): ?string
     {
-        return $this->cv ? Storage::disk('public')->url($this->cv) : null;
+        return Fichiers::url($this->cv);
     }
 }

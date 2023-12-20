@@ -9,7 +9,6 @@ use App\Models\Inscription;
 use App\Models\Module;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -33,7 +32,7 @@ class GestionService
     public function deleteEtudiant(Etudiant $etudiant): void
     {
         $etudiant->delete();
-        Storage::disk('public')->delete(array_filter([$etudiant->photo, $etudiant->cv]));
+        Fichiers::delete([$etudiant->photo, $etudiant->cv]);
     }
 
     public function saveFiliere(array $data, ?Filiere $filiere = null): Filiere
@@ -105,11 +104,8 @@ class GestionService
             return $previous;
         }
 
-        $path = $file->store($folder, 'public');
-
-        if ($previous) {
-            Storage::disk('public')->delete($previous);
-        }
+        $path = Fichiers::store($file, $folder);
+        Fichiers::delete([$previous]);
 
         return $path;
     }
