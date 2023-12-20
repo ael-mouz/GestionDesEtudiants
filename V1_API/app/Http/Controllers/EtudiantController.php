@@ -15,10 +15,15 @@ class EtudiantController extends Controller
     {
     }
 
-    /** List students. Filter with `search` (name, CNE, email) and `filiere_id`. */
+    /**
+     * List students. Filter with `search` (name, CNE, email) and `filiere_id`.
+     *
+     * Add `per_page` (1 to 100) or `page` to get one page: { data, links, meta }.
+     * Without them the whole list is returned as an array.
+     */
     public function index(Request $request)
     {
-        $etudiants = Etudiant::with('filieres:id,codefiliere,libelle')
+        $etudiants = $this->liste($request, Etudiant::with('filieres:id,codefiliere,libelle')
             ->when($request->query('search'), function ($q, $search) {
                 $like = '%'.mb_strtolower($search).'%';
                 $q->where(fn ($q) => $q->whereRaw('lower(nom) like ?', [$like])
@@ -27,8 +32,7 @@ class EtudiantController extends Controller
                     ->orWhereRaw('lower(email) like ?', [$like]));
             })
             ->when($request->integer('filiere_id'), fn ($q, $id) => $q->whereHas('filieres', fn ($q) => $q->where('filieres.id', $id)))
-            ->orderBy('nom')
-            ->get();
+            ->orderBy('nom'));
 
         return EtudiantResource::collection($etudiants);
     }

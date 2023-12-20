@@ -14,14 +14,18 @@ class InscriptionController extends Controller
     {
     }
 
-    /** List inscriptions. Filter with `etudiant_id` and `filiere_id`. */
+    /**
+     * List inscriptions. Filter with `etudiant_id` and `filiere_id`.
+     *
+     * Add `per_page` (1 to 100) or `page` to get one page: { data, links, meta }.
+     * Without them the whole list is returned as an array.
+     */
     public function index(Request $request)
     {
-        $inscriptions = Inscription::with(['etudiant', 'filiere'])
+        $inscriptions = $this->liste($request, Inscription::with(['etudiant', 'filiere'])
             ->when($request->integer('etudiant_id'), fn ($q, $id) => $q->where('etudiant_id', $id))
             ->when($request->integer('filiere_id'), fn ($q, $id) => $q->where('filiere_id', $id))
-            ->latest('dateinscription')
-            ->get();
+            ->latest('dateinscription'));
 
         return InscriptionResource::collection($inscriptions);
     }

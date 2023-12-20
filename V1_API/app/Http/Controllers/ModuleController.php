@@ -14,13 +14,17 @@ class ModuleController extends Controller
     {
     }
 
-    /** List modules. Filter with `filiere_id`. */
+    /**
+     * List modules. Filter with `filiere_id`.
+     *
+     * Add `per_page` (1 to 100) or `page` to get one page: { data, links, meta }.
+     * Without them the whole list is returned as an array.
+     */
     public function index(Request $request)
     {
-        $modules = Module::with('filiere:id,codefiliere,libelle')
+        $modules = $this->liste($request, Module::with('filiere:id,codefiliere,libelle')
             ->when($request->integer('filiere_id'), fn ($q, $id) => $q->where('filiere_id', $id))
-            ->orderBy('filiere_id')->orderBy('codemodule')
-            ->get();
+            ->orderBy('filiere_id')->orderBy('codemodule'));
 
         return ModuleResource::collection($modules);
     }

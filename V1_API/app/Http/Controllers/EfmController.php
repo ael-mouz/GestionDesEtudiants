@@ -14,15 +14,19 @@ class EfmController extends Controller
     {
     }
 
-    /** List EFM notes. Filter with `etudiant_id`, `module_id` and `filiere_id`. */
+    /**
+     * List EFM notes. Filter with `etudiant_id`, `module_id` and `filiere_id`.
+     *
+     * Add `per_page` (1 to 100) or `page` to get one page: { data, links, meta }.
+     * Without them the whole list is returned as an array.
+     */
     public function index(Request $request)
     {
-        $efms = Efm::with(['etudiant', 'module.filiere:id,codefiliere'])
+        $efms = $this->liste($request, Efm::with(['etudiant', 'module.filiere:id,codefiliere'])
             ->when($request->integer('etudiant_id'), fn ($q, $id) => $q->where('etudiant_id', $id))
             ->when($request->integer('module_id'), fn ($q, $id) => $q->where('module_id', $id))
             ->when($request->integer('filiere_id'), fn ($q, $id) => $q->whereHas('module', fn ($q) => $q->where('filiere_id', $id)))
-            ->latest('id')
-            ->get();
+            ->latest('id'));
 
         return EfmResource::collection($efms);
     }
