@@ -41,6 +41,7 @@
       ['inscriptions.index', 'Inscriptions', 'bi-journal-check', 'inscriptions.*'],
       ['modules.index', 'Modules', 'bi-book', 'modules.*'],
       ['efms.index', 'Notes EFM', 'bi-clipboard-data', 'efms.*'],
+      ['users.index', 'Users', 'bi-person-gear', 'users.*'],
     ];
   @endphp
 
@@ -56,7 +57,7 @@
     </nav>
     <div class="mt-auto border-top border-secondary border-opacity-25 pt-3 d-flex align-items-center gap-2 px-2">
       <span class="avatar" style="background:rgba(255,255,255,.1);color:#fff">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
-      <div class="flex-grow-1 small text-truncate"><div class="text-white">{{ auth()->user()->name }}</div><div class="text-secondary text-truncate">{{ auth()->user()->email }}</div></div>
+      <a href="{{ route('profile.edit') }}" class="flex-grow-1 small text-truncate text-decoration-none" title="My profile"><div class="text-white">{{ auth()->user()->name }}</div><div class="text-secondary text-truncate">{{ auth()->user()->email }}</div></a>
       <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-sm btn-link text-secondary" title="Log out"><i class="bi bi-box-arrow-right fs-5"></i></button></form>
     </div>
   </aside>
