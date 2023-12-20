@@ -32,8 +32,10 @@ class ApiTest extends TestCase
         $this->postJson('/api/login', ['email' => 'admin@example.com', 'password' => 'wrong'])->assertUnauthorized();
         $this->postJson('/api/login', ['email' => 'admin@example.com', 'password' => 'password'])
             ->assertOk()->assertJsonStructure(['success' => ['token']]);
-        $this->postJson('/api/register', ['name' => 'new', 'email' => 'new@example.com', 'password' => 'secret123', 'c_password' => 'secret123'])
-            ->assertCreated();
+        $nouveau = ['name' => 'new', 'email' => 'new@example.com', 'password' => 'secret123', 'c_password' => 'secret123'];
+        $this->postJson('/api/register', $nouveau)->assertForbidden();
+        config(['app.allow_registration' => true]);
+        $this->postJson('/api/register', $nouveau)->assertCreated();
     }
 
     public function test_etudiant_crud_with_files(): void

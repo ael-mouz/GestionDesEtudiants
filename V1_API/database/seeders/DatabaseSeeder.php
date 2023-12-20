@@ -11,8 +11,8 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => env('ADMIN_EMAIL', 'admin@example.com')],
-            ['name' => 'Admin', 'password' => Hash::make(env('ADMIN_PASSWORD', 'password'))],
+            ['email' => config('app.admin.email')],
+            ['name' => 'Admin', 'password' => Hash::make(config('app.admin.password') ?: 'password')],
         );
 
         $this->call(DemoSeeder::class);

@@ -16,5 +16,6 @@ php artisan route:cache
 php artisan migrate --force || (sleep 10 && php artisan migrate --force)
 php artisan app:passport-setup
 php artisan app:seed-if-empty
+php artisan app:sync-admin
 
 exec apache2-foreground
