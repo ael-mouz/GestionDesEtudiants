@@ -2,64 +2,79 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\User;
-use Illuminate\Support\Facades\Auth; 
-use Validator;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
 {
-    public function register(Request $request) 
-    {    
-        $validator = Validator::make($request->all(), [ 
-                     'name' => 'required',
-                     'email' => 'required|email',
-                     'password' => 'required',  
-                     'c_password' => 'required|same:password', 
-           ]);   
-        if ($validator->fails()) 
-        {          
-            return response()->json(['error'=>$validator->errors()], 401);
-        }    
-        $existsname = User::where("name", $request->name)->get()->first();
-        $existsEmail = User::where("email", $request->email)->get()->first();
-        if ($existsEmail || $existsname ) 
-        {
-            echo $existsname;
-            return response()->json(['error'=> "Email or name deja exists."], 401);
-        }
-        $input = $request->all();  
-        $input['password'] = bcrypt($input['password']);
-        $user = User::create($input); 
-        $success['token'] =  $user->createToken('AppName')->accessToken;
-        return response()->json(['success'=>$success],200); 
-    }
-    
-    public function login(Request $request)
-    { 
-        $validator = Validator::make($request->all(), [ 
-            'email' => 'required|email',
-            'password' => 'required',  
-        ]);   
-        if ($validator->fails()) {          
-            return response()->json(['error'=>$validator->errors()], 401);  
-        }
-        if(Auth::attempt(['email' => request('email'), 'password' => request('password')]))
-        {
-            $user = Auth::user(); 
-            $success['token'] =  $user->createToken('AppName')-> accessToken; 
-            return response()->json(['success' => $success],200); 
-        } 
-        else
-        { 
-            return response()->json(['error'=>'wrong Credentials'], 401); 
-        } 
-    }
-         
-    public function getUser() 
+    /**
+     * Create an account and return an access token.
+     *
+     * @unauthenticated
+     */
+    public function register(Request $request)
     {
-        $user = Auth::user();
-        return response()->json(['profile' => $user], 200); 
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255|unique:users,name',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => 'required|string|min:8',
+            'c_password' => 'required|same:password',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['error' => $validator->errors()], 422);
+        }
+
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+        ]);
+
+        $success['token'] = $user->createToken('AppName')->accessToken;
+
+        return response()->json(['success' => $success], 201);
     }
 
+    /**
+     * Log in and get an access token. Send it as "Authorization: Bearer <token>".
+     *
+     * @unauthenticated
+     */
+    public function login(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['error' => $validator->errors()], 422);
+        }
+
+        if (! Auth::attempt($request->only('email', 'password'))) {
+            return response()->json(['error' => 'Wrong credentials'], 401);
+        }
+
+        $success['token'] = Auth::user()->createToken('AppName')->accessToken;
+
+        return response()->json(['success' => $success], 200);
+    }
+
+    /** The authenticated user. */
+    public function getUser(Request $request)
+    {
+        return response()->json(['profile' => $request->user()], 200);
+    }
+
+    /** Revoke the current token. */
+    public function logout(Request $request)
+    {
+        $request->user()->token()->revoke();
+
+        return response()->json(['msg' => 'Logged out'], 200);
+    }
 }

@@ -2,34 +2,32 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use App\Models\Filiere;
+use App\Services\ResultatService;
 
 class DashbordController extends Controller
 {
-    public function PV($filiere){
-        $etudiants = DB::table('etudiants')
-             ->join('modules', 'etudiants.id', '=', 'modules.etudiant')
-             ->select('etudiants.id','etudiants.nom', 'etudiants.prenom',DB::raw('AVG(modules.note) as Moyenne'))
-             ->where('etudiants.filiere', '=', $filiere)
-             ->groupBy('etudiants.id','etudiants.nom', 'etudiants.prenom')
-             ->get();
- 
-         return response()->json([
-             'etudiants'  => $etudiants,
-         ], 200);
-     }
- 
-    public function MoyenneGenerale(){
-     $filiere = DB::table('etudiants')
-             ->join('filieres', 'filieres.codefiliere', '=', 'etudiants.filiere')
-             ->join('modules', 'etudiants.id', '=', 'modules.etudiant')
-            ->select('filieres.codefiliere','filieres.libellefilier',DB::raw('AVG(modules.note) as Moyenne'))
-              ->groupBy('filieres.codefiliere','filieres.libellefilier')
-             ->get();
-          return response()->json([
-             'Filieres'  => $filiere,
-         ], 200);
-     }
+    public function __construct(private ResultatService $resultats)
+    {
+    }
 
+    /** PV of a filiere (by code): notes, weighted average, rank and decision of every student. */
+    public function PV(string $filiere)
+    {
+        $filiere = Filiere::where('codefiliere', $filiere)->firstOrFail();
+
+        return response()->json($this->resultats->pv($filiere), 200);
+    }
+
+    /** General average of every filiere. */
+    public function moyenneGenerale()
+    {
+        return response()->json(['Filieres' => $this->resultats->moyennesParFiliere()], 200);
+    }
+
+    /** Totals, general average and pass rate. */
+    public function dashboard()
+    {
+        return response()->json($this->resultats->dashboard(), 200);
+    }
 }

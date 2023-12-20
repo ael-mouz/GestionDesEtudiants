@@ -3,130 +3,73 @@
 namespace App\Http\Controllers;
 
 use App\Models\Etudiant;
+use App\Models\Filiere;
+use App\Services\GestionService;
+use App\Services\Regles;
+use App\Services\ResultatService;
 use Illuminate\Http\Request;
 
 class EtudiantController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function __construct(private GestionService $gestion)
     {
-        $etudiants = Etudiant::all();
-        return view('etudiants.index', compact('etudiants'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    public function index(Request $request)
+    {
+        $etudiants = Etudiant::with('filieres:id,codefiliere')
+            ->when($request->query('search'), function ($q, $search) {
+                $like = '%'.mb_strtolower($search).'%';
+                $q->where(fn ($q) => $q->whereRaw('lower(nom) like ?', [$like])
+                    ->orWhereRaw('lower(prenom) like ?', [$like])
+                    ->orWhereRaw('lower(cne) like ?', [$like])
+                    ->orWhereRaw('lower(email) like ?', [$like]));
+            })
+            ->when($request->integer('filiere_id'), fn ($q, $id) => $q->whereHas('filieres', fn ($q) => $q->where('filieres.id', $id)))
+            ->orderBy('nom')
+            ->paginate(10)
+            ->withQueryString();
+
+        $filieres = Filiere::orderBy('codefiliere')->get();
+
+        return view('etudiants.index', compact('etudiants', 'filieres'));
+    }
+
     public function create()
     {
         return view('etudiants.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        $request->validate([
-            'cne' => 'required|integer',
-            'nom' => 'required|string',
-            'prenom' => 'required|string',
-            'photo' => 'required',
-            'cv' => 'required',
-            'daten' => 'required|date',
-            'email' => 'required|string|unique:etudiants,email,',
-        ]);
+        $etudiant = $this->gestion->saveEtudiant($request->validate(Regles::etudiant(), Regles::messages()));
 
-        $etudiant = new Etudiant();
-
-        if ($request->hasFile('photo')) {
-            $photoPath = $request->file('photo');
-            $photo = time() . '.' . $photoPath->getClientOriginalExtension();
-            $photoPath->move(public_path('photos'), $photo);
-            $etudiant->photo = $photo;
-        }
-
-        if ($request->hasFile('cv')) {
-            $cvPath = $request->file('cv');
-            $cv = time() . '.' . $cvPath->getClientOriginalExtension();
-            $cvPath->move(public_path('cv'), $cv);
-            $etudiant->cv = $cv;
-        }
-
-        $etudiant->cne = $request->input('cne');
-        $etudiant->nom = $request->input('nom');
-        $etudiant->prenom = $request->input('prenom');
-        $etudiant->daten = $request->input('daten');
-        $etudiant->email = $request->input('email');
-
-        $etudiant->save();
-
-        return redirect()->route('etudiants.index')->with('success', 'Etudiant created successfully.');
+        return redirect()->route('etudiants.show', $etudiant)->with('success', 'Student created successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Etudiant $etudiant)
+    public function show(Etudiant $etudiant, ResultatService $resultats)
     {
-        return view('etudiants.show', compact('etudiant'));
+        $releve = $resultats->releve($etudiant);
+
+        return view('etudiants.show', compact('etudiant', 'releve'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Etudiant $etudiant)
     {
         return view('etudiants.edit', compact('etudiant'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Etudiant $etudiant)
     {
-        $request->validate([
-            'cne' => 'required|integer',
-            'nom' => 'required|string',
-            'prenom' => 'required|string',
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-            'cv' => 'nullable|mimes:pdf|max:2048',
-            'daten' => 'required|date',
-            'email' => 'required|string',
-        ]);
+        $this->gestion->saveEtudiant($request->validate(Regles::etudiant($etudiant), Regles::messages()), $etudiant);
 
-        if ($request->hasFile('photo')) {
-            $photoPath = $request->file('photo');
-            $photo = time() . '.' . $photoPath->getClientOriginalExtension();
-            $photoPath->move(public_path('photos'), $photo);
-        }
-
-        if ($request->hasFile('cv')) {
-            $cvPath = $request->file('cv');
-            $cv = time() . '.' . $cvPath->getClientOriginalExtension();
-            $cvPath->move(public_path('cv'), $cv);
-        }
-
-        $etudiant->update([
-            "cne" => $request->input('cne'),
-            "nom" => $request->input('nom'),
-            "prenom" => $request->input('prenom'),
-            "daten" => $request->input('daten'),
-            "email" => $request->input('email'),
-        ]);
-
-        return redirect()->route('etudiants.index')->with('success', 'Etudiant updated successfully.');
+        return redirect()->route('etudiants.show', $etudiant)->with('success', 'Student updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Etudiant $etudiant)
     {
-        $etudiant->delete();
+        $this->gestion->deleteEtudiant($etudiant);
 
-        return redirect()->route('etudiants.index')->with('success', 'Etudiant deleted successfully.');
+        return redirect()->route('etudiants.index')->with('success', 'Student deleted successfully.');
     }
 }

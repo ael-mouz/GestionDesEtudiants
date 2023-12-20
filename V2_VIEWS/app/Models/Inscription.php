@@ -17,6 +17,10 @@ class Inscription extends Model
         'etudiant_id',
     ];
 
+    protected $casts = [
+        'dateinscription' => 'date:Y-m-d',
+    ];
+
     public function etudiant()
     {
         return $this->belongsTo(Etudiant::class, 'etudiant_id');

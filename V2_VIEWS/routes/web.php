@@ -1,28 +1,35 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EfmController;
 use App\Http\Controllers\EtudiantController;
 use App\Http\Controllers\FiliereController;
 use App\Http\Controllers\InscriptionController;
-use App\Models\Efm;
+use App\Http\Controllers\ModuleController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
-|
 */
 
-Route::get('/', function () {
-    return view('layouts.app');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 });
 
-Route::resource('/etudiants', EtudiantController::class);
-Route::resource('/filieres', FiliereController::class);
-Route::resource('/inscriptions', InscriptionController::class);
-Route::resource('/efms', EfmController::class);
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/', DashboardController::class)->name('dashboard');
+    Route::resource('/etudiants', EtudiantController::class);
+    Route::resource('/filieres', FiliereController::class);
+    Route::resource('/inscriptions', InscriptionController::class);
+    Route::resource('/modules', ModuleController::class);
+    Route::resource('/efms', EfmController::class);
+});
+
+// Health check used by Render.
+Route::get('/up', fn () => response('OK'));
