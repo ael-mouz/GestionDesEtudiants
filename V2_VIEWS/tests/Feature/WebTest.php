@@ -86,4 +86,15 @@ class WebTest extends TestCase
 
         $this->get("/filieres/{$filiere->id}")->assertSee('15.00')->assertSee('Admis');
     }
+
+    public function test_both_interfaces_render(): void
+    {
+        $this->actingAs(User::first());
+
+        $this->get('/etudiants')->assertSee('Switch to classic UI');
+        $this->from('/etudiants')->get('/ui/classic')->assertRedirect('/etudiants');
+        $this->get('/etudiants')->assertSee('Switch to modern UI')->assertSee('navbar-nav', false);
+        $this->get('/filieres/'.Filiere::first()->id)->assertOk();
+        $this->get('/ui/other')->assertNotFound();
+    }
 }
