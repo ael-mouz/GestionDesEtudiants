@@ -30,7 +30,7 @@ return [
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
         'description' => "REST API of the Gestion des Etudiants project.\n\n"
-            ."1. `POST /api/login` with the demo account `admin@example.com` / `password`.\n"
+            ."1. `POST /api/login` with an account created by an administrator.\n"
             ."2. Send the returned `success.token` as `Authorization: Bearer <token>`.\n\n"
             .'Notes are out of 20. Averages are weighted by module coefficient and a student passes at 10.',
     ],

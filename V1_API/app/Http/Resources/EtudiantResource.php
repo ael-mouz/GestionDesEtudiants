@@ -20,9 +20,9 @@ class EtudiantResource extends JsonResource
             'ville' => $this->ville,
             /** @format date */
             'datenaissance' => $this->datenaissance?->format('Y-m-d'),
-            /** Path of the photo on the public disk. */
+            /** Stored path of the photo (use photo_url to show it). */
             'photo' => $this->photo,
-            /** Path of the CV on the public disk. */
+            /** Stored path of the CV (use cv_url to open it). */
             'cv' => $this->cv,
             'photo_url' => $this->photo_url,
             'cv_url' => $this->cv_url,
