@@ -6,7 +6,7 @@
 
 Enroll students, record exam notes and print each program's results sheet (PV) with weighted averages, rankings and decisions.
 
-[![Tests](https://github.com/ael-mouz/GestionDesEtudiants/actions/workflows/tests.yml/badge.svg)](https://github.com/ael-mouz/GestionDesEtudiants/actions/workflows/tests.yml)
+[![Tests](https://github.com/ael-mouz/student-management-system/actions/workflows/tests.yml/badge.svg)](https://github.com/ael-mouz/student-management-system/actions/workflows/tests.yml)
 ![Laravel 10](https://img.shields.io/badge/Laravel-10-FF2D20?logo=laravel&logoColor=white)
 ![PHP 8.2](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
