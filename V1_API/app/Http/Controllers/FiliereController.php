@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\FiliereRequest;
 use App\Http\Resources\FiliereResource;
 use App\Models\Filiere;
 use App\Services\GestionService;
-use App\Http\Requests\FiliereRequest;
+use Illuminate\Http\Request;
 
 /**
  * Filieres are addressed by their code (for example /api/filiere/DDOFS).
@@ -16,9 +17,15 @@ class FiliereController extends Controller
     {
     }
 
-    public function index()
+    /**
+     * List filieres with their counts.
+     *
+     * Add `per_page` (1 to 100) or `page` to get one page: { data, links, meta }.
+     * Without them the whole list is returned as an array.
+     */
+    public function index(Request $request)
     {
-        $filieres = Filiere::withCount(['inscriptions', 'modules'])->orderBy('codefiliere')->get();
+        $filieres = $this->liste($request, Filiere::withCount(['inscriptions', 'modules'])->orderBy('codefiliere'));
 
         return FiliereResource::collection($filieres);
     }

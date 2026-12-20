@@ -52,6 +52,8 @@ class ApiTest extends TestCase
 
         Storage::disk('public')->assertExists(Etudiant::find($id)->photo);
         $this->getJson('/api/etudiant?search=lina')->assertOk()->assertJsonCount(1);
+        $this->getJson('/api/etudiant?per_page=4')->assertOk()->assertJsonCount(4, 'data')
+            ->assertJsonPath('meta.per_page', 4)->assertJsonPath('meta.total', Etudiant::count());
         $this->putJson("/api/etudiant/$id", ['cne' => 'X1', 'nom' => 'Zahraoui', 'prenom' => 'Lina', 'email' => 'lina@example.com', 'datenaissance' => '2002-05-01'])
             ->assertOk()->assertJsonPath('etudiant.nom', 'Zahraoui');
         $this->postJson('/api/etudiant', ['cne' => 'X1'])->assertUnprocessable()->assertJsonValidationErrors(['cne', 'nom', 'email']);
