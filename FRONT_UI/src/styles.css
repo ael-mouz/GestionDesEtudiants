@@ -1,0 +1,27 @@
+:root {
+  --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bs-primary: #4f46e5; --bs-primary-rgb: 79, 70, 229;
+  --bs-body-bg: #f6f7fb;
+  --bs-link-color: #4f46e5; --bs-link-color-rgb: 79, 70, 229;
+  --bs-link-hover-color: #4338ca; --bs-link-hover-color-rgb: 67, 56, 202;
+}
+.btn-primary { --bs-btn-bg: #4f46e5; --bs-btn-border-color: #4f46e5; --bs-btn-hover-bg: #4338ca; --bs-btn-hover-border-color: #4338ca; --bs-btn-active-bg: #3730a3; --bs-btn-disabled-bg: #4f46e5; --bs-btn-disabled-border-color: #4f46e5; }
+.progress-bar { background-color: #4f46e5; }
+.sidebar { width: 250px; background: #0f172a; min-height: 100vh; position: fixed; inset: 0 auto 0 0; z-index: 1030; }
+.sidebar .nav-link { color: #94a3b8; border-radius: .5rem; padding: .55rem .9rem; font-weight: 500; display: flex; gap: .7rem; align-items: center; }
+.sidebar .nav-link:hover { color: #fff; background: rgba(255,255,255,.06); }
+.sidebar .nav-link.active { color: #fff; background: rgba(255,255,255,.12); }
+.brand-icon { width: 38px; height: 38px; background: #4f46e5; border-radius: .6rem; display: grid; place-items: center; color: #fff; font-size: 1.2rem; }
+.content { margin-left: 250px; }
+.card { border: 1px solid #e5e7eb; border-radius: .9rem; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.card-header { background: #fff; border-bottom: 1px solid #eef0f4; padding: 1rem 1.25rem; font-weight: 600; border-radius: .9rem .9rem 0 0 !important; }
+.table > :not(caption) > * > * { padding: .8rem 1rem; }
+.table thead th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: #64748b; background: #f8fafc; font-weight: 600; }
+.stat-icon { width: 48px; height: 48px; border-radius: .75rem; display: grid; place-items: center; font-size: 1.35rem; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; display: inline-grid; place-items: center; font-weight: 600; font-size: .8rem; background: #e0e7ff; color: #4338ca; flex-shrink: 0; }
+.avatar-lg { width: 88px; height: 88px; font-size: 1.6rem; }
+.note { min-width: 3.4rem; font-variant-numeric: tabular-nums; }
+.page-title { font-weight: 700; letter-spacing: -.02em; }
+.login-bg { min-height: 100vh; background: radial-gradient(circle at 20% 20%, #e0e7ff, transparent 40%), radial-gradient(circle at 80% 80%, #ede9fe, transparent 40%), #f6f7fb; }
+@media (max-width: 991.98px) { .sidebar { transform: translateX(-100%); transition: transform .2s; } .sidebar.show { transform: none; } .content { margin-left: 0; } }
+@media print { .sidebar, .no-print { display: none !important; } .content { margin-left: 0; } }
