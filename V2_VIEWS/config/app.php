@@ -21,9 +21,6 @@ return [
     // Show the demo account on the login page.
     'demo_hint' => (bool) env('APP_DEMO_HINT', false),
 
-    // Default interface: "modern" (sidebar) or "classic" (original top navbar).
-    'ui' => env('APP_UI', 'modern'),
-
     /*
     |--------------------------------------------------------------------------
     | Application Environment

@@ -7,7 +7,7 @@ The repository holds two Laravel 10 applications that share **the same database 
 | App | Folder | What it is | Auth |
 | --- | --- | --- | --- |
 | **V1 – REST API** | [`V1_API`](V1_API) | JSON API meant to be used by a separate front end. Interactive docs at `/docs/api`. | Laravel Passport (Bearer token) |
-| **V2 – Web app** | [`V2_VIEWS`](V2_VIEWS) | Blade + Bootstrap 5 admin interface with two looks: a modern sidebar UI and the classic top-navbar UI. | Session login |
+| **V2 – Web app** | [`V2_VIEWS`](V2_VIEWS) | Blade + Bootstrap 5 admin interface. | Session login |
 
 Both apps can point at the same database, so a student created in the web app shows up in the API and the other way around.
 
@@ -108,7 +108,6 @@ Environment variables to set on Render:
 | `PASSPORT_PRIVATE_KEY`, `PASSPORT_PUBLIC_KEY` | API | Keeps tokens valid across restarts |
 | `CORS_ALLOWED_ORIGINS` | API | Comma-separated front-end origins, `*` by default |
 | `APP_DEMO_HINT=true` | Web | Shows the demo account on the login page |
-| `APP_UI` | Web | Default interface: `modern` (sidebar) or `classic` (original top navbar). Users can switch from the menu. |
 
 > Render's free plan has no persistent disk, so uploaded photos and CVs are lost when a service restarts. For permanent uploads, attach a Render disk or use an S3-compatible bucket.
 
