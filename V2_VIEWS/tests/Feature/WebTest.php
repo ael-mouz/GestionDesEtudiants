@@ -10,6 +10,7 @@ use App\Models\Module;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -39,6 +40,7 @@ class WebTest extends TestCase
             '/inscriptions', '/inscriptions/create', '/inscriptions/'.Inscription::first()->id, '/inscriptions/'.Inscription::first()->id.'/edit',
             '/modules', '/modules/create', '/modules/'.Module::first()->id.'/edit',
             '/efms', '/efms/create', '/efms/'.Efm::first()->id, '/efms/'.Efm::first()->id.'/edit',
+            '/users', '/users/create', '/profile',
         ] as $url) {
             $this->get($url)->assertOk();
         }
@@ -87,6 +89,25 @@ class WebTest extends TestCase
 
         $this->delete("/etudiants/{$etudiant->id}")->assertRedirect();
         $this->assertDatabaseCount('fichiers', 0);
+    }
+
+    public function test_profile_and_user_accounts(): void
+    {
+        $admin = User::first();
+        $this->actingAs($admin);
+
+        $this->get('/profile')->assertOk()->assertSee($admin->email);
+        $this->put('/profile', ['name' => 'Chef', 'email' => $admin->email, 'current_password' => 'wrong', 'password' => 'nouveau123', 'password_confirmation' => 'nouveau123'])
+            ->assertSessionHasErrors('current_password');
+        $this->put('/profile', ['name' => 'Chef', 'email' => $admin->email, 'current_password' => 'password', 'password' => 'nouveau123', 'password_confirmation' => 'nouveau123'])
+            ->assertRedirect('/profile');
+        $this->assertTrue(Hash::check('nouveau123', $admin->fresh()->password));
+
+        $this->post('/users', ['name' => 'Prof', 'email' => 'prof@example.com', 'password' => 'secret123', 'password_confirmation' => 'secret123'])->assertRedirect('/users');
+        $this->get('/users')->assertOk()->assertSee('prof@example.com');
+        $this->delete("/users/{$admin->id}")->assertSessionHasErrors('user');
+        $this->delete('/users/'.User::where('email', 'prof@example.com')->value('id'))->assertRedirect('/users');
+        $this->assertDatabaseMissing('users', ['email' => 'prof@example.com']);
     }
 
     public function test_same_business_rules_as_the_api(): void

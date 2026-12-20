@@ -44,9 +44,15 @@ Artisan::command('app:sync-admin', function () {
         return;
     }
 
-    \App\Models\User::updateOrCreate(
-        ['email' => $email],
-        ['name' => 'Admin', 'password' => \Illuminate\Support\Facades\Hash::make($password)],
-    );
-    $this->info("Admin account {$email} is up to date.");
-})->purpose('Create the admin account, or reset its password, from ADMIN_EMAIL and ADMIN_PASSWORD');
+    $admin = \App\Models\User::firstWhere('email', $email);
+    $hash = \Illuminate\Support\Facades\Hash::make($password);
+
+    if (! $admin) {
+        \App\Models\User::create(['name' => 'Admin', 'email' => $email, 'password' => $hash]);
+        $this->info("Admin account {$email} created.");
+    } elseif (\Illuminate\Support\Facades\Hash::check('password', $admin->password)) {
+        // Only the demo password is replaced, so a password changed from the profile page is kept.
+        $admin->update(['password' => $hash]);
+        $this->info("Admin account {$email}: demo password replaced.");
+    }
+})->purpose('Create the admin account from ADMIN_EMAIL and ADMIN_PASSWORD, or replace its demo password');

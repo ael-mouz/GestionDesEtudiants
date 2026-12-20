@@ -8,6 +8,8 @@ use App\Http\Controllers\FichierController;
 use App\Http\Controllers\FiliereController;
 use App\Http\Controllers\InscriptionController;
 use App\Http\Controllers\ModuleController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -30,6 +32,10 @@ Route::middleware('auth')->group(function () {
     Route::resource('/inscriptions', InscriptionController::class);
     Route::resource('/modules', ModuleController::class);
     Route::resource('/efms', EfmController::class);
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::resource('/users', UserController::class)->only(['index', 'create', 'store', 'destroy']);
 });
 
 // Health check used by Render.
