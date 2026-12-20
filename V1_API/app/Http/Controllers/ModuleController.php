@@ -22,6 +22,8 @@ class ModuleController extends Controller
      */
     public function index(Request $request)
     {
+        $request->validate(['page' => 'integer|min:1', 'per_page' => 'integer|min:1|max:100']);
+
         $modules = $this->liste($request, Module::with('filiere:id,codefiliere,libelle')
             ->when($request->integer('filiere_id'), fn ($q, $id) => $q->where('filiere_id', $id))
             ->orderBy('filiere_id')->orderBy('codemodule'));

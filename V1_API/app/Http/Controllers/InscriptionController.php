@@ -22,6 +22,8 @@ class InscriptionController extends Controller
      */
     public function index(Request $request)
     {
+        $request->validate(['page' => 'integer|min:1', 'per_page' => 'integer|min:1|max:100']);
+
         $inscriptions = $this->liste($request, Inscription::with(['etudiant', 'filiere'])
             ->when($request->integer('etudiant_id'), fn ($q, $id) => $q->where('etudiant_id', $id))
             ->when($request->integer('filiere_id'), fn ($q, $id) => $q->where('filiere_id', $id))

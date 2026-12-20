@@ -25,6 +25,8 @@ class FiliereController extends Controller
      */
     public function index(Request $request)
     {
+        $request->validate(['page' => 'integer|min:1', 'per_page' => 'integer|min:1|max:100']);
+
         $filieres = $this->liste($request, Filiere::withCount(['inscriptions', 'modules'])->orderBy('codefiliere'));
 
         return FiliereResource::collection($filieres);

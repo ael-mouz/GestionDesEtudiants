@@ -22,6 +22,8 @@ class EfmController extends Controller
      */
     public function index(Request $request)
     {
+        $request->validate(['page' => 'integer|min:1', 'per_page' => 'integer|min:1|max:100']);
+
         $efms = $this->liste($request, Efm::with(['etudiant', 'module.filiere:id,codefiliere'])
             ->when($request->integer('etudiant_id'), fn ($q, $id) => $q->where('etudiant_id', $id))
             ->when($request->integer('module_id'), fn ($q, $id) => $q->where('module_id', $id))
