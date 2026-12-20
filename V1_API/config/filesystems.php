@@ -16,6 +16,13 @@ return [
     'default' => env('FILESYSTEM_DISK', 'local'),
 
     /*
+    | Where student photos and CVs go: "public" (storage/app/public) or
+    | "database" (the fichiers table, for hosts without a persistent disk).
+    */
+
+    'uploads' => env('UPLOADS_DISK', 'public'),
+
+    /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
