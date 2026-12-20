@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\FiliereResource;
 use App\Models\Filiere;
 use App\Services\GestionService;
-use App\Services\Regles;
-use Illuminate\Http\Request;
+use App\Http\Requests\FiliereRequest;
 
 /**
  * Filieres are addressed by their code (for example /api/filiere/DDOFS).
@@ -20,17 +20,16 @@ class FiliereController extends Controller
     {
         $filieres = Filiere::withCount(['inscriptions', 'modules'])->orderBy('codefiliere')->get();
 
-        return response()->json($filieres, 200);
+        return FiliereResource::collection($filieres);
     }
 
-    public function store(Request $request)
+    public function store(FiliereRequest $request)
     {
-        $data = $request->validate(Regles::filiere(), Regles::messages());
-        $filiere = $this->gestion->saveFiliere($data);
+        $filiere = $this->gestion->saveFiliere($request->validated());
 
         return response()->json([
             'msg' => 'Filiere bien ajoutée',
-            'Filiere' => $filiere,
+            'Filiere' => new FiliereResource($filiere),
         ], 201);
     }
 
@@ -40,19 +39,17 @@ class FiliereController extends Controller
         $filiere = $this->find($codefiliere);
 
         return response()->json([
-            'Filiere' => $filiere->load(['modules', 'etudiants'])->loadCount('inscriptions'),
+            'Filiere' => new FiliereResource($filiere->load(['modules', 'etudiants'])->loadCount('inscriptions')),
         ], 200);
     }
 
-    public function update(Request $request, string $codefiliere)
+    public function update(FiliereRequest $request, string $codefiliere)
     {
-        $filiere = $this->find($codefiliere);
-        $data = $request->validate(Regles::filiere($filiere), Regles::messages());
-        $filiere = $this->gestion->saveFiliere($data, $filiere);
+        $filiere = $this->gestion->saveFiliere($request->validated(), $this->find($codefiliere));
 
         return response()->json([
             'msg' => 'Filiere bien modifiée',
-            'Filiere' => $filiere,
+            'Filiere' => new FiliereResource($filiere),
         ], 200);
     }
 

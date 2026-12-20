@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\ModuleResource;
 use App\Models\Module;
 use App\Services\GestionService;
 use App\Services\Regles;
@@ -21,7 +22,7 @@ class ModuleController extends Controller
             ->orderBy('filiere_id')->orderBy('codemodule')
             ->get();
 
-        return response()->json($modules, 200);
+        return ModuleResource::collection($modules);
     }
 
     public function store(Request $request)
@@ -31,13 +32,13 @@ class ModuleController extends Controller
 
         return response()->json([
             'msg' => 'Module bien ajouté',
-            'Module' => $module->load('filiere'),
+            'Module' => new ModuleResource($module->load('filiere')),
         ], 201);
     }
 
     public function show(Module $module)
     {
-        return response()->json(['Module' => $module->load(['filiere', 'efms.etudiant'])], 200);
+        return response()->json(['Module' => new ModuleResource($module->load(['filiere', 'efms.etudiant']))], 200);
     }
 
     public function update(Request $request, Module $module)
@@ -47,7 +48,7 @@ class ModuleController extends Controller
 
         return response()->json([
             'msg' => 'Module bien modifié',
-            'Module' => $module->load('filiere'),
+            'Module' => new ModuleResource($module->load('filiere')),
         ], 200);
     }
 

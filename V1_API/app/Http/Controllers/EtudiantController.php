@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\EtudiantResource;
 use App\Models\Etudiant;
 use App\Services\GestionService;
 use App\Services\Regles;
@@ -29,7 +30,7 @@ class EtudiantController extends Controller
             ->orderBy('nom')
             ->get();
 
-        return response()->json($etudiants, 200);
+        return EtudiantResource::collection($etudiants);
     }
 
     /** Create a student. Send as multipart/form-data to include `photo` and `cv`. */
@@ -40,7 +41,7 @@ class EtudiantController extends Controller
 
         return response()->json([
             'msg' => 'Etudiant bien ajouté',
-            'etudiant' => $etudiant,
+            'etudiant' => new EtudiantResource($etudiant),
         ], 201);
     }
 
@@ -48,7 +49,7 @@ class EtudiantController extends Controller
     public function show(Etudiant $etudiant)
     {
         return response()->json([
-            'etudiant' => $etudiant->load(['filieres', 'efms.module']),
+            'etudiant' => new EtudiantResource($etudiant->load(['filieres', 'efms.module'])),
         ], 200);
     }
 
@@ -60,7 +61,7 @@ class EtudiantController extends Controller
 
         return response()->json([
             'msg' => 'Etudiant bien modifié',
-            'etudiant' => $etudiant,
+            'etudiant' => new EtudiantResource($etudiant),
         ], 200);
     }
 
@@ -71,11 +72,24 @@ class EtudiantController extends Controller
         return response()->json(['msg' => 'Etudiant bien supprimé'], 200);
     }
 
-    /** Transcript (relevé de notes) of a student per filiere. */
+    /**
+     * Transcript (relevé de notes) of a student per filiere.
+     *
+     * @response array{
+     *   etudiant: EtudiantResource,
+     *   releve: array<int, array{
+     *     filiere: array{id: int, codefiliere: string, libelle: string},
+     *     dateinscription: string,
+     *     efms: array<int, array{id: int, module: array{id: int, codemodule: string, libellemodule: string, coef: int}, note: float}>,
+     *     moyenne: float|null,
+     *     decision: 'Admis'|'Non admis'|null
+     *   }>
+     * }
+     */
     public function releve(Etudiant $etudiant, ResultatService $resultats)
     {
         return response()->json([
-            'etudiant' => $etudiant,
+            'etudiant' => new EtudiantResource($etudiant),
             'releve' => $resultats->releve($etudiant),
         ], 200);
     }
