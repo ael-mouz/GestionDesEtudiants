@@ -50,6 +50,7 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate
+          if [ -f config/passport.php ]; then php artisan passport:keys; fi
 
       - name: Shared files are the same in both apps
         if: matrix.app == 'V1_API' && matrix.db == 'sqlite'
