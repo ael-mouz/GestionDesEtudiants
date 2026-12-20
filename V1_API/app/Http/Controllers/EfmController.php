@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\EfmResource;
 use App\Models\Efm;
 use App\Services\GestionService;
 use App\Services\Regles;
@@ -23,7 +24,7 @@ class EfmController extends Controller
             ->latest('id')
             ->get();
 
-        return response()->json($efms, 200);
+        return EfmResource::collection($efms);
     }
 
     /** Record a note out of 20. The student must be enrolled in the module's filiere. */
@@ -34,13 +35,13 @@ class EfmController extends Controller
 
         return response()->json([
             'msg' => 'Note bien ajoutée',
-            'efm' => $efm->load(['etudiant', 'module']),
+            'efm' => new EfmResource($efm->load(['etudiant', 'module'])),
         ], 201);
     }
 
     public function show(Efm $efm)
     {
-        return response()->json(['efm' => $efm->load(['etudiant', 'module.filiere'])], 200);
+        return response()->json(['efm' => new EfmResource($efm->load(['etudiant', 'module.filiere']))], 200);
     }
 
     public function update(Request $request, Efm $efm)
@@ -50,7 +51,7 @@ class EfmController extends Controller
 
         return response()->json([
             'msg' => 'Note bien modifiée',
-            'efm' => $efm->load(['etudiant', 'module']),
+            'efm' => new EfmResource($efm->load(['etudiant', 'module'])),
         ], 200);
     }
 
