@@ -2,166 +2,81 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Etudiant;
-use Validator;
+use App\Services\GestionService;
+use App\Services\Regles;
+use App\Services\ResultatService;
+use Illuminate\Http\Request;
 
 class EtudiantController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {   
-        $etudiants = Etudiant::all();
-        if ($etudiants == null)
-        {
-            return response()->json([
-                'message'  => "Aucun etudiant(s) trouvé(s)!",
-            ], 422);
-        }
-        else
-        {
-            return response()->json($etudiants, 201);
-        }
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
+    public function __construct(private GestionService $gestion)
     {
-        //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
+    /** List students. Filter with `search` (name, CNE, email) and `filiere_id`. */
+    public function index(Request $request)
+    {
+        $etudiants = Etudiant::with('filieres:id,codefiliere,libelle')
+            ->when($request->query('search'), function ($q, $search) {
+                $like = '%'.mb_strtolower($search).'%';
+                $q->where(fn ($q) => $q->whereRaw('lower(nom) like ?', [$like])
+                    ->orWhereRaw('lower(prenom) like ?', [$like])
+                    ->orWhereRaw('lower(cne) like ?', [$like])
+                    ->orWhereRaw('lower(email) like ?', [$like]));
+            })
+            ->when($request->integer('filiere_id'), fn ($q, $id) => $q->whereHas('filieres', fn ($q) => $q->where('filieres.id', $id)))
+            ->orderBy('nom')
+            ->get();
+
+        return response()->json($etudiants, 200);
+    }
+
+    /** Create a student. Send as multipart/form-data to include `photo` and `cv`. */
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [ 
-            'photo'     => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'nom'       => 'required',
-            'email'     => 'required|email',
-            'filiere'   => 'required',
-        ]);
-        if ($validator->fails())
-        {   
-             return response()->json(['error'=>$validator->errors()], 401);     
-        }
-        else
-        {
-            $photo = time().'.'.$request->photo->extension();  
-            $request->photo->move(public_path('images'), $photo);
-            $cv = "CV".time().'.'.$request->cv->extension();  
-            $request->cv->move(public_path('docs'), $cv);
-            $input = array(
-                'nom'           => $request->nom,
-                'prenom'        => $request->prenom,
-                'email'         => $request->email,
-                'photo'         => 'images\\'.$photo,
-                'cv'            => 'docs\\'.$cv,
-                'ville'         => $request->ville,
-                'datenaissance' => $request->datenaissance,
-                'filiere'       => $request->filiere,
-            );
-            $etudiant = Etudiant::create($input);
-            return response()->json([
-                'msg'       => 'Etudiant bien ajouté',
-                'etudiant'  => $etudiant,
-            ], 200);
-        }
-    
+        $data = $request->validate(Regles::etudiant(), Regles::messages());
+        $etudiant = $this->gestion->saveEtudiant($data);
+
+        return response()->json([
+            'msg' => 'Etudiant bien ajouté',
+            'etudiant' => $etudiant,
+        ], 201);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
+    /** A student with filieres and EFM notes. */
+    public function show(Etudiant $etudiant)
     {
-        $etudiant = Etudiant::find($id);
-        if ($etudiant == null)
-        {
-            return response()->json([
-                'message'  => "Etudiant introuvable!",
-            ], 422);
-        } 
-        else
-        {
-            return response()->json([
-            'etudiant'  => $etudiant,
-            ], 200);
-        }
+        return response()->json([
+            'etudiant' => $etudiant->load(['filieres', 'efms.module']),
+        ], 200);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
+    /** Update a student. To upload files, send POST with `_method=PUT` as multipart/form-data. */
+    public function update(Request $request, Etudiant $etudiant)
     {
-        //
+        $data = $request->validate(Regles::etudiant($etudiant), Regles::messages());
+        $etudiant = $this->gestion->saveEtudiant($data, $etudiant);
+
+        return response()->json([
+            'msg' => 'Etudiant bien modifié',
+            'etudiant' => $etudiant,
+        ], 200);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
+    public function destroy(Etudiant $etudiant)
     {
-        $etudiant = Etudiant::find($id);
-        if ($etudiant == null)
-        {
-            return response()->json([
-                'message'  => "Etudiant introuvable!",
-          ], 400);
-        }
-        else
-        {
-            $etudiant->update($request->all());
-            return response()->json([
-                'msg' =>'Etudiant bien modifié',
-                'etudiant'  => $etudiant,
-            ], 200);
-        }
+        $this->gestion->deleteEtudiant($etudiant);
+
+        return response()->json(['msg' => 'Etudiant bien supprimé'], 200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
+    /** Transcript (relevé de notes) of a student per filiere. */
+    public function releve(Etudiant $etudiant, ResultatService $resultats)
     {
-        $etudiant = Etudiant::find($id);
-        if ($etudiant == null)
-        {
-            return response()->json([
-                    'message'  => "Etudiant introuvable!",
-              ], 422);
-        } 
-        else
-        {
-            Etudiant::destroy($id);
-            return response()->json([
-                'msg' =>'Etudiant bien supprimé',
-            ], 200);
-        }
+        return response()->json([
+            'etudiant' => $etudiant,
+            'releve' => $resultats->releve($etudiant),
+        ], 200);
     }
 }

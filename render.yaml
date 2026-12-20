@@ -1,0 +1,52 @@
+# Render Blueprint: two Docker web services sharing one Neon Postgres database.
+# Set DB_URL (Neon connection string) and APP_KEY in the Render dashboard.
+services:
+  - type: web
+    name: gestion-etudiants-api
+    runtime: docker
+    rootDir: V1_API
+    plan: free
+    region: frankfurt
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DATABASE_URL
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: PASSPORT_PRIVATE_KEY
+        sync: false
+      - key: PASSPORT_PUBLIC_KEY
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        value: "*"
+
+  - type: web
+    name: gestion-etudiants-web
+    runtime: docker
+    rootDir: V2_VIEWS
+    plan: free
+    region: frankfurt
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DATABASE_URL
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: APP_DEMO_HINT
+        value: "true"

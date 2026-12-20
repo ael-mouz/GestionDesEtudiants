@@ -6,27 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('efms', function (Blueprint $table) {
             $table->id();
-            $table->string('codemodule');
-            $table->float('note');
-            $table->string('coef');
-            $table->unsignedBigInteger('etudiant_id');
-            $table->foreign('etudiant_id')->references('id')->on('etudiants')
-                ->onDelete('cascade')
-                ->onUpdate('cascade');
+            $table->decimal('note', 4, 2);
+            $table->foreignId('etudiant_id')->constrained('etudiants')->cascadeOnDelete()->cascadeOnUpdate();
+            $table->foreignId('module_id')->constrained('modules')->cascadeOnDelete()->cascadeOnUpdate();
             $table->timestamps();
+
+            $table->unique(['etudiant_id', 'module_id']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('efms');

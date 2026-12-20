@@ -12,14 +12,22 @@ class Efm extends Model
     protected $table = 'efms';
 
     protected $fillable = [
-        'codemodule',
         'note',
-        'coef',
-        'etudiant_id'
+        'etudiant_id',
+        'module_id',
+    ];
+
+    protected $casts = [
+        'note' => 'float',
     ];
 
     public function etudiant()
     {
         return $this->belongsTo(Etudiant::class, 'etudiant_id');
+    }
+
+    public function module()
+    {
+        return $this->belongsTo(Module::class, 'module_id');
     }
 }

@@ -18,6 +18,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Show the demo account on the login page.
+    'demo_hint' => (bool) env('APP_DEMO_HINT', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

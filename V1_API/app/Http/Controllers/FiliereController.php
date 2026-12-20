@@ -2,147 +2,70 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Filiere;
-use Validator;
+use App\Services\GestionService;
+use App\Services\Regles;
+use Illuminate\Http\Request;
 
+/**
+ * Filieres are addressed by their code (for example /api/filiere/DDOFS).
+ */
 class FiliereController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    public function __construct(private GestionService $gestion)
+    {
+    }
+
     public function index()
     {
-        $filieres = Filiere::all();
-        if ($filieres == null) {
-          return response()->json([
-                'message'  => "Aucune filiere (s) trouvé(s)!",
-            ], 422);
-       } else{
-          return response()->json($filieres, 201);
-      }
+        $filieres = Filiere::withCount(['inscriptions', 'modules'])->orderBy('codefiliere')->get();
+
+        return response()->json($filieres, 200);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [ 
-            'codefiliere' => 'required',
-            'libellefilier' => 'required',
-            'eff' => 'required',
-        ]);
-        if ($validator->fails())
-        {   
-             return response()->json(['error'=>$validator->errors()], 401);     
-        }
-        else
-        {
-            $filiere = Filiere::create($request->all());
-            return response()->json([
-                'msg' =>'Filiere bien ajoutée',
-                'Filiere'  => $filiere,
-            ], 200);
-        }
+        $data = $request->validate(Regles::filiere(), Regles::messages());
+        $filiere = $this->gestion->saveFiliere($data);
+
+        return response()->json([
+            'msg' => 'Filiere bien ajoutée',
+            'Filiere' => $filiere,
+        ], 201);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
+    /** A filiere with its modules and students. */
+    public function show(string $codefiliere)
     {
-        $filiere = Filiere::where("codefiliere"  , "=" , $id)->first();
-        if ($filiere == null)
-        {
-            return response()->json([
-                    'message'  => "Filiere introuvable!",
-            ], 422);
-        }
-        else
-        {
-            return response()->json([
-                'Filiere'  => $filiere,
-            ], 200);
-        }
+        $filiere = $this->find($codefiliere);
+
+        return response()->json([
+            'Filiere' => $filiere->load(['modules', 'etudiants'])->loadCount('inscriptions'),
+        ], 200);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
+    public function update(Request $request, string $codefiliere)
     {
-        //
+        $filiere = $this->find($codefiliere);
+        $data = $request->validate(Regles::filiere($filiere), Regles::messages());
+        $filiere = $this->gestion->saveFiliere($data, $filiere);
+
+        return response()->json([
+            'msg' => 'Filiere bien modifiée',
+            'Filiere' => $filiere,
+        ], 200);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
+    /** Delete a filiere with its inscriptions, modules and notes. */
+    public function destroy(string $codefiliere)
     {
-        $filiere = Filiere::where("codefiliere"  , "=" , $id)->first();
-        if ($filiere == null)
-        {
-            return response()->json([
-                    'message'  => "filiere introuvable!",
-              ], 422);
-        } 
-        else{
-            $filiere->update($request->all());
-            return response()->json([
-                'msg' =>'Filiere bien modifiée',
-                'Filiere'  => $filiere,
-            ], 200);
-        }
+        $this->find($codefiliere)->delete();
+
+        return response()->json(['msg' => 'Filiere bien supprimée'], 200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
+    private function find(string $codefiliere): Filiere
     {
-        $filiere = Filiere::where("codefiliere"  , "=" , $id)->first();
-        if ($filiere == null)
-        {
-            return response()->json([
-                    'message'  => "Filiere introuvable!",
-              ], 422);
-        }
-        else
-        {
-            $filiere = Filiere::where("codefiliere"  , "=" , $id)->delete();
-            return response()->json([
-                'msg' =>'Filiere bien supprimé',
-            ], 200);
-        }
-
+        return Filiere::where('codefiliere', $codefiliere)->firstOrFail();
     }
 }

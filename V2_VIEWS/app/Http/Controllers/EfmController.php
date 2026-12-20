@@ -4,100 +4,71 @@ namespace App\Http\Controllers;
 
 use App\Models\Efm;
 use App\Models\Etudiant;
+use App\Models\Module;
+use App\Services\GestionService;
+use App\Services\Regles;
 use Illuminate\Http\Request;
 
 class EfmController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function __construct(private GestionService $gestion)
     {
-        $efms = Efm::with('etudiant')->get();
-        return view('efms.index', compact('efms'));
     }
 
+    public function index(Request $request)
+    {
+        $efms = Efm::with(['etudiant', 'module.filiere'])
+            ->when($request->integer('module_id'), fn ($q, $id) => $q->where('module_id', $id))
+            ->when($request->integer('etudiant_id'), fn ($q, $id) => $q->where('etudiant_id', $id))
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString();
+        $modules = Module::with('filiere')->orderBy('filiere_id')->orderBy('codemodule')->get();
 
-    /**
-     * Show the form for creating a new resource.
-     */
+        return view('efms.index', compact('efms', 'modules'));
+    }
+
     public function create()
     {
-        $etudiants = Etudiant::all();
-        return view('efms.create', compact('etudiants'));
+        $etudiants = Etudiant::orderBy('nom')->get();
+        $modules = Module::with('filiere')->orderBy('filiere_id')->orderBy('codemodule')->get();
+
+        return view('efms.create', compact('etudiants', 'modules'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        $request->validate([
-            'codemodule' => 'required',
-            'note' => 'required',
-            'coef' => 'required',
-            'etudiant_id' => 'required',
-        ]);
+        $this->gestion->saveEfm($request->validate(Regles::efm(), Regles::messages()));
 
-        $efm = new Efm();
-
-        $efm->codemodule = $request->input('codemodule');
-        $efm->note = $request->input('note');
-        $efm->coef = $request->input('coef');
-        $efm->etudiant_id = $request->input('etudiant_id');
-
-        $efm->save();
-
-        return redirect()->route('efms.index')->with('success', 'Efm created successfully.');
+        return redirect()->route('efms.index')->with('success', 'Note saved successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Efm $efm)
     {
-        $ef = Efm::with('etudiant')->find($efm)->first();
-        return view('efms.show', compact('ef'));
+        $efm->load('etudiant', 'module.filiere');
+
+        return view('efms.show', compact('efm'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Efm $efm)
     {
-        $etudiants = Etudiant::all();
-        return view('efms.edit', compact('efm', 'etudiants'));
+        $etudiants = Etudiant::orderBy('nom')->get();
+        $modules = Module::with('filiere')->orderBy('filiere_id')->orderBy('codemodule')->get();
+
+        return view('efms.edit', compact('efm', 'etudiants', 'modules'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Efm $efm)
     {
-        $request->validate([
-            'codemodule' => 'required',
-            'note' => 'required',
-            'coef' => 'required',
-            'etudiant_id' => 'required',
-        ]);
+        $this->gestion->saveEfm($request->validate(Regles::efm($efm), Regles::messages()), $efm);
 
-        $efm->update([
-            "codemodule" => $request->input('codemodule'),
-            "note" => $request->input('note'),
-            "coef" => $request->input('coef'),
-            "etudiant_id" => $request->input('etudiant_id'),
-        ]);
-
-        return redirect()->route('efms.index')->with('success', 'Efm updated successfully.');
+        return redirect()->route('efms.index')->with('success', 'Note updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Efm $efm)
     {
         $efm->delete();
 
-        return redirect()->route('efms.index')->with('success', 'Efm deleted successfully.');
+        return back()->with('success', 'Note deleted successfully.');
     }
 }
