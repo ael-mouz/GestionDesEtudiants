@@ -1,5 +1,5 @@
 # Render Blueprint: two Docker web services sharing one Neon Postgres database.
-# Set DB_URL (Neon connection string) and APP_KEY in the Render dashboard.
+# Set DATABASE_URL (Neon connection string), APP_KEY and ADMIN_PASSWORD in the Render dashboard.
 services:
   - type: web
     name: gestion-etudiants-api
@@ -27,6 +27,14 @@ services:
         sync: false
       - key: CORS_ALLOWED_ORIGINS
         value: "*"
+      - key: ALLOW_REGISTRATION
+        value: "false"
+      - key: ADMIN_EMAIL
+        value: admin@example.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: UPLOADS_DISK
+        value: database
 
   - type: web
     name: gestion-etudiants-web
@@ -49,4 +57,20 @@ services:
       - key: LOG_CHANNEL
         value: stderr
       - key: APP_DEMO_HINT
-        value: "true"
+        value: "false"
+      - key: ADMIN_EMAIL
+        value: admin@example.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: UPLOADS_DISK
+        value: database
+
+  - type: web
+    name: gestion-etudiants-front
+    runtime: static
+    rootDir: FRONT_UI
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://gestion-etudiants-api-6gtg.onrender.com/api
