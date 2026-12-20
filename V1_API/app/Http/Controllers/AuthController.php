@@ -14,10 +14,17 @@ class AuthController extends Controller
     /**
      * Create an account and return an access token.
      *
+     * Sign-up is closed unless the server sets ALLOW_REGISTRATION=true;
+     * it then answers 403.
+     *
      * @unauthenticated
      */
     public function register(Request $request)
     {
+        if (! config('app.allow_registration')) {
+            return response()->json(['error' => 'Registration is closed. Ask an administrator for an account.'], 403);
+        }
+
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255|unique:users,name',
             'email' => 'required|email|max:255|unique:users,email',

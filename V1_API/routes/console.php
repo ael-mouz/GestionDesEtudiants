@@ -33,3 +33,20 @@ Artisan::command('app:passport-setup', function () {
 
     $this->call('passport:client', ['--personal' => true, '--name' => 'Personal Access Client']);
 })->purpose('Create the Passport personal access client if it is missing');
+
+Artisan::command('app:sync-admin', function () {
+    $email = config('app.admin.email');
+    $password = config('app.admin.password');
+
+    if (! $password) {
+        $this->info('ADMIN_PASSWORD is not set, admin account left as it is.');
+
+        return;
+    }
+
+    \App\Models\User::updateOrCreate(
+        ['email' => $email],
+        ['name' => 'Admin', 'password' => \Illuminate\Support\Facades\Hash::make($password)],
+    );
+    $this->info("Admin account {$email} is up to date.");
+})->purpose('Create the admin account, or reset its password, from ADMIN_EMAIL and ADMIN_PASSWORD');
